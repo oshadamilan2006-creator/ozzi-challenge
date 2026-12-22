@@ -1,583 +1,315 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SANTA RUN</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{
-  margin:0;
-  background:#090710;
-  color:white;
-  font-family:Arial,sans-serif;
-  overflow:hidden;
-}
-header{
-  height:62px;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  padding:0 16px;
-  background:#140d20;
-  border-bottom:1px solid #39234d;
-}
-.logo{
-  color:#c084fc;
-  font-size:23px;
-  font-weight:bold;
-}
-.stats{
-  display:flex;
-  gap:15px;
-  font-size:13px;
-  text-align:center;
-}
-.stats b{
-  display:block;
-  color:#f0abfc;
-  font-size:19px;
-  margin-top:3px;
-}
-#game{
-  display:block;
-  width:100%;
-  height:calc(100dvh - 157px);
-  background:#111020;
-}
-.controls{
-  height:95px;
-  display:flex;
-  justify-content:center;
-  align-items:center;
-  gap:22px;
-  background:#140d20;
-}
-.control{
-  width:105px;
-  height:58px;
-  border:1px solid #a855f7;
-  border-radius:15px;
-  background:#301449;
-  color:white;
-  font-size:19px;
-  font-weight:bold;
-  touch-action:none;
-}
-.control:active{background:#7136a0}
-#pause{
-  width:75px;
-  background:#24152f;
-}
-.overlay{
-  position:fixed;
-  inset:62px 0 95px;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  background:#080611cc;
-  z-index:5;
-}
-.panel{
-  width:85%;
-  max-width:330px;
-  padding:25px;
-  text-align:center;
-  background:#1b1028;
-  border:1px solid #a855f7;
-  border-radius:20px;
-}
-.panel h1{color:#d8b4fe}
-.panel button{
-  padding:13px 25px;
-  background:#9333ea;
-  border:0;
-  border-radius:12px;
-  color:white;
-  font-size:17px;
-  font-weight:bold;
-}
-.hidden{display:none}
+:root{--bg:#090710;--panel:#1b1028;--purple:#a855f7;--pink:#f0abfc}
+body{margin:0;background:var(--bg);color:#fff;font-family:Arial,sans-serif}
+header{min-height:62px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px;background:#140d20;border-bottom:1px solid #39234d;flex-wrap:wrap}
+.logo{color:#c084fc;font-size:22px;font-weight:bold}
+.stats{display:flex;gap:14px;text-align:center;font-size:12px}
+.stats b{display:block;color:var(--pink);font-size:18px;margin-top:3px}
+button,input{font:inherit}
+button{cursor:pointer}
+.smallbtn{border:1px solid var(--purple);background:#301449;color:#fff;padding:9px 12px;border-radius:10px}
+.ad{margin:8px auto;width:min(96%,728px);min-height:54px;border:1px dashed #76518f;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#a99ab6;background:#120d1b;font-size:12px;letter-spacing:1px}
+.ad span{display:block;text-align:center}
+main{max-width:1100px;margin:auto;padding:0 8px}
+#game{display:block;width:100%;height:min(58vh,520px);min-height:280px;background:#111020;border-radius:12px}
+.controls{height:82px;display:flex;justify-content:center;align-items:center;gap:18px}
+.control{width:100px;height:54px;border:1px solid var(--purple);border-radius:14px;background:#301449;color:#fff;font-size:17px;font-weight:bold;touch-action:none}
+#pause{width:65px;background:#24152f}
+.columns{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px auto}
+.card{background:#160f22;border:1px solid #39234d;border-radius:14px;padding:14px;min-width:0}
+.card h2{margin:0 0 12px;color:#d8b4fe;font-size:19px}
+.rowitem{display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px solid #30213d}
+.rowitem:last-child{border:0}
+.avatar{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#322044;font-size:23px;flex:none;border:1px solid #9561bd}
+.rank{width:25px;color:#facc15;font-weight:bold}
+.muted{color:#b9adc5;font-size:13px}
+.panelcover{position:fixed;inset:0;background:#05030de8;z-index:10;display:flex;align-items:center;justify-content:center;padding:15px;overflow:auto}
+.panel{width:min(94%,430px);background:var(--panel);border:1px solid var(--purple);border-radius:18px;padding:20px;text-align:center}
+.panel h1{color:#d8b4fe;margin:4px 0 12px}
+.panel input{width:100%;padding:12px;margin:7px 0;background:#0d0915;color:white;border:1px solid #624078;border-radius:10px}
+.primary{padding:12px 20px;background:#9333ea;border:0;border-radius:11px;color:#fff;font-weight:bold;margin:6px}
+.hidden{display:none!important}
+.avatarchoices{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+.avatarchoice{background:#281638;border:2px solid transparent;border-radius:12px;padding:10px 4px;color:#fff;font-size:25px}
+.avatarchoice.selected{border-color:#f0abfc;background:#48245f}
+.avatarchoice small{display:block;font-size:10px;margin-top:4px}
+.msg{background:#24152f;padding:10px;border-radius:10px;margin:8px 0;text-align:left;overflow-wrap:anywhere}
+.msg small{color:#c4a8d7}
+#status{min-height:20px;color:#f0abfc;font-size:13px}
+footer{text-align:center;color:#887b95;font-size:11px;padding:15px}
+@media(max-width:650px){.columns{grid-template-columns:1fr}header{justify-content:center}.logo{width:100%;text-align:center}.stats{flex:1;justify-content:center}#game{height:48vh;min-height:260px}}
 </style>
 </head>
 <body>
-
 <header>
-  <div class="logo">🎅 SANTA RUN</div>
-  <div class="stats">
-    <div>DISTANCE<b id="score">0 m</b></div>
-    <div>BEST<b id="best">0 m</b></div>
-  </div>
+ <div class="logo">🎅 SANTA RUN</div>
+ <div class="stats"><div>DISTANCE<b id="score">0 m</b></div><div>BEST<b id="best">0 m</b></div></div>
+ <div><button class="smallbtn" id="profileBtn">Guest Profile</button></div>
 </header>
-
-<canvas id="game"></canvas>
-
-<div class="controls">
+<div class="ad"><span>ADVERTISEMENT SPACE 1<br>Ad will appear here after approval</span></div>
+<main>
+ <canvas id="game"></canvas>
+ <div class="controls">
   <button class="control" id="up">⬆ UP</button>
   <button class="control" id="pause">Ⅱ</button>
   <button class="control" id="down">⬇ DOWN</button>
+ </div>
+ <div style="text-align:center"><button class="smallbtn" id="playBtn">▶ PLAY GAME</button> <button class="smallbtn" id="messagesBtn">✉ Messages</button></div>
+ <div class="card" style="margin-top:12px"><h2>📅 WEEKLY COMPETITION</h2><p class="muted">New competition starts every Sunday. Scores count until Friday (Sri Lanka time). Every Friday at 6:00 PM, the system sends a private gift message to the Top 3. Saturday is for winner replies and confirmation. Gifts are handed over on Sunday, when the next competition begins.</p></div>\n <div class="columns">
+  <section class="card"><h2>🏆 WEEKLY GLOBAL LEADERBOARD</h2><p class="muted">Competition: Sunday – Friday (Sri Lanka time)</p><div id="weekLabel" class="muted"></div><div id="leaderboard" class="muted">Loading weekly scores...</div><p class="muted">Top 3 players receive a private gift message every Friday.</p></section>
+  <section class="card"><h2>🎁 GIFT & MESSAGES</h2><div id="inbox" class="muted">Sign in as a guest to view private messages.</div></section>
+ </div>
+ <div class="ad"><span>ADVERTISEMENT SPACE 2<br>Ad will appear here after approval</span></div>
+ <section class="card hidden" id="adminBox">
+  <h2>🛠 ADMIN — SEND GIFT MESSAGE</h2>
+  <div id="adminWinners"></div>
+  <input id="adminMessage" maxlength="1000" placeholder="Write a private message to this winner">
+  <button class="primary" id="sendAdminMessage">SEND MESSAGE</button>
+  <p class="muted">Choose a winner above before sending.</p>
+  <div id="adminStatus" class="muted"></div>
+ </section>
+ <div class="card" style="margin-top:12px">
+  <h2>Admin access</h2>
+  <p class="muted">Only the site owner/admin should use this. Admin access must first be granted securely in Supabase.</p>
+  <input id="adminEmail" type="email" placeholder="Admin email">
+  <input id="adminPassword" type="password" placeholder="Admin password">
+  <button class="smallbtn" id="adminLogin">Admin login</button>
+ </div>
+ <div id="status"></div>
+</main>
+<footer>SANTA RUN • Play fair • Never post private contact details publicly.</footer>
+
+<div class="panelcover" id="profileCover">
+ <div class="panel">
+  <h1>🎄 PLAYER PROFILE</h1>
+  <p class="muted">Choose a player name and one profile picture.</p>
+  <input id="playerName" maxlength="18" placeholder="Your player name">
+  <div class="avatarchoices" id="avatarChoices"></div>
+  <button class="primary" id="saveProfile">SAVE PROFILE</button>
+  <p id="profileError" class="muted"></p>
+ </div>
 </div>
 
-<div class="overlay" id="startScreen">
-  <div class="panel">
-    <h1>🎄 SANTA RUN</h1>
-    <p>Fly through the Christmas sky!</p>
-    <p>Avoid the chimneys and buildings.</p>
-    <button id="startBtn">START GAME</button>
-  </div>
-</div>
-
-<div class="overlay hidden" id="endScreen">
-  <div class="panel">
-    <h1>GAME OVER</h1>
-    <p>Your distance</p>
-    <h2 id="finalScore">0 m</h2>
-    <button id="restartBtn">PLAY AGAIN</button>
-  </div>
+<div class="panelcover hidden" id="gameCover">
+ <div class="panel"><h1 id="coverTitle">🎅 SANTA RUN</h1><p id="coverText">Fly through the Christmas sky! Avoid chimneys and buildings.</p><button class="primary" id="coverStart">START GAME</button></div>
 </div>
 
 <script>
-const canvas=document.getElementById("game");
-const ctx=canvas.getContext("2d");
+const SUPABASE_URL="https://hddtgbrhxraieacmcpxb.supabase.co";
+const SUPABASE_KEY="sb_publishable_wmSinqkoAYJhRni7IG1flA_7wa1BhT5";
+const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
+const avatars=[
+ {key:"santa",icon:"🎅",name:"Santa"},
+ {key:"reindeer",icon:"🦌",name:"Reindeer"},
+ {key:"snowman",icon:"⛄",name:"Snowman"},
+ {key:"gift",icon:"🎁",name:"Gift"},
+ {key:"tree",icon:"🎄",name:"Tree"},
+ {key:"candy",icon:"🍭",name:"Candy Cane"},
+ {key:"santarun",icon:"🏃",name:"Santa Run"}
+];
+let selectedAvatar="santa", user=null, profile=null, adminMode=false, selectedWinner=null;
+let leaderboardCache=[];
+const status=(s)=>$("status").textContent=s;
+function avatarSrc(key){
+ const files={santa:"avatar-1-santa.png",reindeer:"avatar-2-reindeer.png",snowman:"avatar-3-snowman.png",gift:"avatar-4-gift.png",tree:"avatar-5-christmas-tree.png",candy:"avatar-6-candy-cane.png",santarun:"avatar-7-santa-run.png"};
+ return "avatars/"+(files[key]||files.santa);
+}
+function avatarIcon(key){return `<img src="${avatarSrc(key)}" alt="Player avatar" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`}
+function drawAvatarChoices(){
+ $("avatarChoices").innerHTML=avatars.map(a=>`<button class="avatarchoice ${selectedAvatar===a.key?"selected":""}" data-key="${a.key}"><img src="${avatarSrc(a.key)}" alt="${a.name}" style="width:52px;height:52px;object-fit:cover;border-radius:50%"><small>${a.name}</small></button>`).join("");
+ document.querySelectorAll(".avatarchoice").forEach(b=>b.onclick=()=>{selectedAvatar=b.dataset.key;drawAvatarChoices()});
+}
+async function initAuth(){
+ let {data,error}=await db.auth.getSession();
+ if(error) throw error;
+ user=data.session?.user||null;
+ if(!user){
+  const r=await db.auth.signInAnonymously();
+  if(r.error) throw r.error;
+  user=r.data.user;
+ }
+ await loadProfile();
+}
+async function loadProfile(){
+ const {data,error}=await db.from("profiles").select("id,username,avatar_key").eq("id",user.id).maybeSingle();
+ if(error) throw error;
+ profile=data;
+ if(profile){
+  selectedAvatar=profile.avatar_key||"santa";
+  $("playerName").value=profile.username;
+  $("profileCover").classList.add("hidden");
+  $("profileBtn").textContent=avatarIcon(selectedAvatar)+" "+profile.username;
+ }else{
+  $("profileCover").classList.remove("hidden");
+ }
+ drawAvatarChoices();
+}
+async function saveProfile(){
+ const username=$("playerName").value.trim();
+ if(username.length<2){$("profileError").textContent="Enter at least 2 characters.";return}
+ if(!/^[a-zA-Z0-9 _.-]+$/.test(username)){$("profileError").textContent="Use English letters, numbers, spaces, . _ or -.";return}
+ const {data,error}=await db.from("profiles").upsert({id:user.id,username,avatar_key:selectedAvatar},{onConflict:"id"}).select().single();
+ if(error){$("profileError").textContent=error.message;return}
+ profile=data;$("profileCover").classList.add("hidden");
+ $("profileBtn").textContent=avatarIcon(selectedAvatar)+" "+username;
+ await refreshLeaderboard();status("Profile saved!");
+}
+function sriLankaDateParts(){
+ const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Colombo",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
+ const o={};parts.forEach(p=>o[p.type]=p.value);return {y:Number(o.year),m:Number(o.month),d:Number(o.day)};
+}
+function currentSundayKey(){
+ const p=sriLankaDateParts();
+ const d=new Date(Date.UTC(p.y,p.m-1,p.d));
+ d.setUTCDate(d.getUTCDate()-d.getUTCDay());
+ return d.toISOString().slice(0,10);
+}
+async function refreshLeaderboard(){
+ const weekStart=currentSundayKey();
+ $("weekLabel").textContent="Week starting Sunday: "+weekStart+" • Sri Lanka time";
+ const {data:scores,error}=await db.from("weekly_scores").select("user_id,best_score,week_start,updated_at").eq("week_start",weekStart).order("best_score",{ascending:false}).limit(50);
+ if(error){$("leaderboard").textContent="Weekly leaderboard setup needed: "+error.message;return}
+ const ids=(scores||[]).map(x=>x.user_id);
+ let profiles=[];
+ if(ids.length){const p=await db.from("profiles").select("id,username,avatar_key").in("id",ids);if(!p.error)profiles=p.data||[]}
+ const map=new Map(profiles.map(p=>[p.id,p]));
+ leaderboardCache=(scores||[]).map(s=>({...s,profile:map.get(s.user_id)})).filter(s=>s.profile).slice(0,50);
+ $("leaderboard").innerHTML=leaderboardCache.length?leaderboardCache.map((s,i)=>`<div class="rowitem"><span class="rank">${i+1}.</span><span class="avatar">${avatarIcon(s.profile.avatar_key)}</span><div style="flex:1"><b>${escapeHtml(s.profile.username)}</b><div class="muted">${s.best_score} m this week</div></div>${i<3?"🎁":""}</div>`).join(""):"No scores this week. Be the first!";
+ if(adminMode)renderAdminWinners();
+}
+function escapeHtml(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+async function submitScore(meters){
+ if(!user||!profile||meters<1)return;
+ const {error}=await db.rpc("santa_run_submit_score",{p_score:meters});
+ if(error)status("Weekly score save error: "+error.message);
+ else {status("Weekly score saved.");await refreshLeaderboard()}
+}
+async function loadMessages(){
+ if(!user)return;
+ const {data,error}=await db.from("messages").select("id,sender_id,recipient_id,body,created_at,is_read").or(`sender_id.eq.${user.id},recipient_id.eq.${user.id}`).order("created_at",{ascending:true}).limit(100);
+ if(error){$("inbox").textContent="Messages unavailable. Run setup.sql first.";return}
+ if(!data.length){$("inbox").textContent="No messages yet.";return}
+ $("inbox").innerHTML=data.map(m=>`<div class="msg"><small>${m.sender_id===user.id?"You":"SANTA RUN Admin"} • ${new Date(m.created_at).toLocaleString()}</small><div>${escapeHtml(m.body)}</div></div>`).join("")+
+ `<input id="replyText" maxlength="1000" placeholder="Write your reply (optional contact details)"><button class="smallbtn" id="replyBtn">SEND REPLY</button>`;
+ $("replyBtn").onclick=async()=>{
+  const body=$("replyText").value.trim();if(!body)return;
+  const lastAdmin=[...data].reverse().find(m=>m.sender_id!==user.id);
+  if(!lastAdmin){status("No admin message to reply to yet.");return}
+  const {error}=await db.from("messages").insert({sender_id:user.id,recipient_id:lastAdmin.sender_id,body});
+  if(error)status("Reply error: "+error.message);else{status("Reply sent privately.");await loadMessages()}
+ };
+}
+async function adminLogin(){
+ const email=$("adminEmail").value.trim(),password=$("adminPassword").value;
+ const {data,error}=await db.auth.signInWithPassword({email,password});
+ if(error){$("adminStatus").textContent=error.message;return}
+ user=data.user;
+ const role=user.app_metadata?.role;
+ const check=await db.from("app_admins").select("user_id").eq("user_id",user.id).maybeSingle();
+ if(check.error||!check.data){$("adminStatus").textContent="This account is not an approved SANTA RUN admin.";await db.auth.signOut();user=null;return}
+ adminMode=true;$("adminBox").classList.remove("hidden");$("adminStatus").textContent="Admin signed in.";
+ await refreshLeaderboard();await loadMessages();
+}
+function renderAdminWinners(){
+ const top=leaderboardCache.slice(0,3);
+ $("adminWinners").innerHTML=top.map((p,i)=>`<label class="rowitem"><input type="radio" name="winner" value="${p.user_id}" ${selectedWinner===p.user_id?"checked":""}><span>${["🥇","🥈","🥉"][i]} ${escapeHtml(p.profile.username)} — ${p.score_meters} m</span></label>`).join("")||"No winners yet.";
+ document.querySelectorAll('input[name="winner"]').forEach(r=>r.onchange=()=>selectedWinner=r.value);
+}
+async function sendAdminMessage(){
+ if(!adminMode||!selectedWinner){$("adminStatus").textContent="Select a Top 3 winner first.";return}
+ const body=$("adminMessage").value.trim();if(!body){$("adminStatus").textContent="Write a message first.";return}
+ const {error}=await db.from("messages").insert({sender_id:user.id,recipient_id:selectedWinner,body});
+ $("adminStatus").textContent=error?error.message:"Private message sent.";
+ if(!error)$("adminMessage").value="";
+}
+$("saveProfile").onclick=saveProfile;
+$("profileBtn").onclick=()=>{$("playerName").value=profile?.username||"";selectedAvatar=profile?.avatar_key||"santa";drawAvatarChoices();$("profileCover").classList.remove("hidden")};
+$("messagesBtn").onclick=loadMessages;
+$("adminLogin").onclick=adminLogin;
+$("sendAdminMessage").onclick=sendAdminMessage;
+$("playBtn").onclick=()=>{if(!profile){$("profileCover").classList.remove("hidden");return}$("gameCover").classList.remove("hidden")};
+$("coverStart").onclick=()=>{$("gameCover").classList.add("hidden");startGame()};
 
-const scoreEl=document.getElementById("score");
-const bestEl=document.getElementById("best");
-const startScreen=document.getElementById("startScreen");
-const endScreen=document.getElementById("endScreen");
-
-let W=0,H=0;
-let running=false;
-let paused=false;
-let gameOver=false;
-
-let distance=0;
-let speed=180;
-let nextSpeedDistance=50;
-let lastTime=0;
-let obstacleTimer=0;
-
-let obstacles=[];
-let snow=[];
-
+// Original SANTA RUN canvas gameplay, retained and adapted for responsive display.
+const canvas=$("game"),ctx=canvas.getContext("2d");
+let W=0,H=0,running=false,paused=false,gameOver=false,distance=0,speed=180,nextSpeedDistance=50,lastTime=0,obstacleTimer=0,obstacles=[],snow=[];
 let best=Number(localStorage.getItem("santaBest")||0);
-bestEl.textContent=Math.floor(best)+" m";
-
-const player={
-  x:100,
-  y:200,
-  vy:0,
-  width:100,
-  height:50
-};
-
-let flyUp=false;
-let flyDown=false;
-
+$("best").textContent=Math.floor(best)+" m";
+const player={x:100,y:200,vy:0};
+let flyUp=false,flyDown=false;
 function resize(){
-  const rect=canvas.getBoundingClientRect();
-  const oldH=H;
-  W=rect.width;
-  H=rect.height;
-
-  const dpr=Math.min(window.devicePixelRatio||1,2);
-  canvas.width=Math.floor(W*dpr);
-  canvas.height=Math.floor(H*dpr);
-  ctx.setTransform(dpr,0,0,dpr,0,0);
-
-  if(!oldH)player.y=H/2;
-  else player.y=player.y/oldH*H;
-
-  player.x=Math.max(80,W*0.16);
-
-  snow=Array.from({length:65},()=>({
-    x:Math.random()*W,
-    y:Math.random()*H,
-    r:Math.random()*2+0.5,
-    s:Math.random()*35+15
-  }));
+ const rect=canvas.getBoundingClientRect(),oldH=H;W=rect.width;H=rect.height;
+ const dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.floor(W*dpr);canvas.height=Math.floor(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
+ player.y=oldH?player.y/oldH*H:H/2;player.x=Math.max(80,W*.16);
+ snow=Array.from({length:65},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2+.5,s:Math.random()*35+15}));
+ draw(0);
 }
 window.addEventListener("resize",resize);
-resize();
-
-function resetGame(){
-  distance=0;
-  speed=180;
-  nextSpeedDistance=50;
-  obstacleTimer=0;
-  obstacles=[];
-  player.y=H/2;
-  player.vy=0;
-  flyUp=false;
-  flyDown=false;
-  paused=false;
-  gameOver=false;
-  lastTime=0;
-
-  scoreEl.textContent="0 m";
-  endScreen.classList.add("hidden");
-  startScreen.classList.add("hidden");
-
-  running=true;
-  requestAnimationFrame(loop);
-}
-
+function resetGame(){distance=0;speed=180;nextSpeedDistance=50;obstacleTimer=0;obstacles=[];player.y=H/2;player.vy=0;flyUp=false;flyDown=false;paused=false;gameOver=false;lastTime=0;$("score").textContent="0 m";$("pause").textContent="Ⅱ";running=true;requestAnimationFrame(loop)}
 function endGame(){
-  if(gameOver)return;
-  running=false;
-  gameOver=true;
-
-  const finalDistance=Math.floor(distance);
-  document.getElementById("finalScore").textContent=finalDistance+" m";
-
-  if(finalDistance>best){
-    best=finalDistance;
-    localStorage.setItem("santaBest",best);
-    bestEl.textContent=best+" m";
-  }
-
-  endScreen.classList.remove("hidden");
+ if(gameOver)return;running=false;gameOver=true;
+ const finalDistance=Math.floor(distance);if(finalDistance>best){best=finalDistance;localStorage.setItem("santaBest",best);$("best").textContent=best+" m"}
+ $("coverTitle").textContent="GAME OVER";$("coverText").textContent="Your distance: "+finalDistance+" m. Your best score for this week will appear on the Sunday–Friday leaderboard.";
+ $("coverStart").textContent="PLAY AGAIN";$("gameCover").classList.remove("hidden");
+ submitScore(finalDistance);
 }
-
 function drawBackground(dt){
-  const sky=ctx.createLinearGradient(0,0,0,H);
-  sky.addColorStop(0,"#11102b");
-  sky.addColorStop(1,"#29204a");
-  ctx.fillStyle=sky;
-  ctx.fillRect(0,0,W,H);
-
-  // Moon
-  ctx.fillStyle="#fff1c7";
-  ctx.beginPath();
-  ctx.arc(W-65,65,23,0,Math.PI*2);
-  ctx.fill();
-
-  // Distant mountains
-  ctx.fillStyle="#19152e";
-  ctx.beginPath();
-  ctx.moveTo(0,H);
-  for(let x=0;x<=W;x+=70){
-    ctx.lineTo(x,H-100-Math.sin(x*0.015)*35);
-  }
-  ctx.lineTo(W,H);
-  ctx.fill();
-
-  // Snow
-  ctx.fillStyle="white";
-  snow.forEach(s=>{
-    if(running&&!paused){
-      s.y+=s.s*dt;
-      s.x-=s.s*0.15*dt;
-      if(s.y>H){s.y=0;s.x=Math.random()*W}
-      if(s.x<0)s.x=W;
-    }
-    ctx.globalAlpha=0.75;
-    ctx.beginPath();
-    ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
-    ctx.fill();
-  });
-  ctx.globalAlpha=1;
-
-  // Snow-covered ground
-  ctx.fillStyle="#dce8f7";
-  ctx.fillRect(0,H-12,W,12);
+ const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,"#11102b");sky.addColorStop(1,"#29204a");ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+ ctx.fillStyle="#fff1c7";ctx.beginPath();ctx.arc(W-65,65,23,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle="#19152e";ctx.beginPath();ctx.moveTo(0,H);for(let x=0;x<=W;x+=70)ctx.lineTo(x,H-100-Math.sin(x*.015)*35);ctx.lineTo(W,H);ctx.fill();
+ ctx.fillStyle="white";snow.forEach(s=>{if(running&&!paused){s.y+=s.s*dt;s.x-=s.s*.15*dt;if(s.y>H){s.y=0;s.x=Math.random()*W}if(s.x<0)s.x=W}ctx.globalAlpha=.75;ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill()});ctx.globalAlpha=1;
+ ctx.fillStyle="#dce8f7";ctx.fillRect(0,H-12,W,12);
 }
-
 function drawReindeer(x,y){
-  // Legs
-  ctx.strokeStyle="#8b542d";
-  ctx.lineWidth=4;
-  ctx.lineCap="round";
-  ctx.beginPath();
-  ctx.moveTo(x+10,y+16);
-  ctx.lineTo(x+8,y+28);
-  ctx.moveTo(x+25,y+16);
-  ctx.lineTo(x+27,y+28);
-  ctx.stroke();
-
-  // Body
-  ctx.fillStyle="#a86a38";
-  ctx.beginPath();
-  ctx.ellipse(x+18,y+11,19,10,0,0,Math.PI*2);
-  ctx.fill();
-
-  // Neck and head
-  ctx.fillRect(x+29,y-1,8,15);
-  ctx.beginPath();
-  ctx.arc(x+37,y-3,8,0,Math.PI*2);
-  ctx.fill();
-
-  // Nose
-  ctx.fillStyle="#ef4444";
-  ctx.beginPath();
-  ctx.arc(x+44,y-2,3,0,Math.PI*2);
-  ctx.fill();
-
-  // Antlers
-  ctx.strokeStyle="#d6b38b";
-  ctx.lineWidth=2;
-  ctx.beginPath();
-  ctx.moveTo(x+35,y-10);
-  ctx.lineTo(x+31,y-20);
-  ctx.lineTo(x+26,y-22);
-  ctx.moveTo(x+31,y-20);
-  ctx.lineTo(x+33,y-25);
-  ctx.moveTo(x+39,y-10);
-  ctx.lineTo(x+43,y-19);
-  ctx.lineTo(x+48,y-21);
-  ctx.stroke();
+ ctx.strokeStyle="#8b542d";ctx.lineWidth=4;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(x+10,y+16);ctx.lineTo(x+8,y+28);ctx.moveTo(x+25,y+16);ctx.lineTo(x+27,y+28);ctx.stroke();
+ ctx.fillStyle="#a86a38";ctx.beginPath();ctx.ellipse(x+18,y+11,19,10,0,0,Math.PI*2);ctx.fill();ctx.fillRect(x+29,y-1,8,15);ctx.beginPath();ctx.arc(x+37,y-3,8,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle="#ef4444";ctx.beginPath();ctx.arc(x+44,y-2,3,0,Math.PI*2);ctx.fill();
+ ctx.strokeStyle="#d6b38b";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x+35,y-10);ctx.lineTo(x+31,y-20);ctx.lineTo(x+26,y-22);ctx.moveTo(x+31,y-20);ctx.lineTo(x+33,y-25);ctx.moveTo(x+39,y-10);ctx.lineTo(x+43,y-19);ctx.lineTo(x+48,y-21);ctx.stroke();
 }
-
 function drawSanta(){
-  const x=player.x;
-  const y=player.y;
-
-  // Reindeer in front of sleigh
-  drawReindeer(x+80,y-7);
-  drawReindeer(x+125,y-7);
-
-  // Harness
-  ctx.strokeStyle="#e9c46a";
-  ctx.lineWidth=2;
-  ctx.beginPath();
-  ctx.moveTo(x+30,y+8);
-  ctx.lineTo(x+90,y+8);
-  ctx.moveTo(x+45,y+15);
-  ctx.lineTo(x+125,y+15);
-  ctx.stroke();
-
-  // Sleigh runners
-  ctx.strokeStyle="#f5c45e";
-  ctx.lineWidth=4;
-  ctx.beginPath();
-  ctx.moveTo(x-15,y+25);
-  ctx.quadraticCurveTo(x+20,y+38,x+70,y+24);
-  ctx.stroke();
-
-  // Sleigh body
-  ctx.fillStyle="#c62828";
-  ctx.beginPath();
-  ctx.moveTo(x-10,y+4);
-  ctx.lineTo(x+58,y+4);
-  ctx.lineTo(x+70,y+21);
-  ctx.lineTo(x+5,y+22);
-  ctx.closePath();
-  ctx.fill();
-
-  // Sleigh gold edge
-  ctx.strokeStyle="#facc15";
-  ctx.lineWidth=3;
-  ctx.stroke();
-
-  // Santa body
-  ctx.fillStyle="#dc2626";
-  ctx.beginPath();
-  ctx.arc(x+22,y-8,15,0,Math.PI*2);
-  ctx.fill();
-
-  // Santa face
-  ctx.fillStyle="#ffd7b5";
-  ctx.beginPath();
-  ctx.arc(x+28,y-16,9,0,Math.PI*2);
-  ctx.fill();
-
-  // Beard
-  ctx.fillStyle="white";
-  ctx.beginPath();
-  ctx.arc(x+32,y-9,7,0,Math.PI*2);
-  ctx.fill();
-
-  // Hat
-  ctx.fillStyle="#ef4444";
-  ctx.beginPath();
-  ctx.moveTo(x+17,y-20);
-  ctx.lineTo(x+31,y-34);
-  ctx.lineTo(x+35,y-18);
-  ctx.closePath();
-  ctx.fill();
-
-  ctx.fillStyle="white";
-  ctx.beginPath();
-  ctx.arc(x+31,y-34,4,0,Math.PI*2);
-  ctx.fill();
+ const x=player.x,y=player.y;drawReindeer(x+80,y-7);drawReindeer(x+125,y-7);
+ ctx.strokeStyle="#e9c46a";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x+30,y+8);ctx.lineTo(x+90,y+8);ctx.moveTo(x+45,y+15);ctx.lineTo(x+125,y+15);ctx.stroke();
+ ctx.strokeStyle="#f5c45e";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x-15,y+25);ctx.quadraticCurveTo(x+20,y+38,x+70,y+24);ctx.stroke();
+ ctx.fillStyle="#c62828";ctx.beginPath();ctx.moveTo(x-10,y+4);ctx.lineTo(x+58,y+4);ctx.lineTo(x+70,y+21);ctx.lineTo(x+5,y+22);ctx.closePath();ctx.fill();ctx.strokeStyle="#facc15";ctx.lineWidth=3;ctx.stroke();
+ ctx.fillStyle="#dc2626";ctx.beginPath();ctx.arc(x+22,y-8,15,0,Math.PI*2);ctx.fill();ctx.fillStyle="#ffd7b5";ctx.beginPath();ctx.arc(x+28,y-16,9,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle="white";ctx.beginPath();ctx.arc(x+32,y-9,7,0,Math.PI*2);ctx.fill();ctx.fillStyle="#ef4444";ctx.beginPath();ctx.moveTo(x+17,y-20);ctx.lineTo(x+31,y-34);ctx.lineTo(x+35,y-18);ctx.closePath();ctx.fill();ctx.fillStyle="white";ctx.beginPath();ctx.arc(x+31,y-34,4,0,Math.PI*2);ctx.fill();
 }
-
 function drawObstacle(o){
-  const w=48;
-
-  // Upper chimney
-  ctx.fillStyle="#8b3c32";
-  ctx.fillRect(o.x,0,w,o.top);
-
-  ctx.fillStyle="#c65b4c";
-  ctx.fillRect(o.x-5,o.top-15,w+10,15);
-
-  // Lower building/chimney
-  ctx.fillStyle="#8b3c32";
-  ctx.fillRect(o.x,o.bottom,w,H-o.bottom);
-
-  ctx.fillStyle="#c65b4c";
-  ctx.fillRect(o.x-5,o.bottom,w+10,15);
-
-  // Windows
-  ctx.fillStyle="#ffd166";
-  for(let wy=o.bottom+35;wy<H-25;wy+=55){
-    ctx.fillRect(o.x+12,wy,9,14);
-    ctx.fillRect(o.x+29,wy,9,14);
-  }
+ const w=48;ctx.fillStyle="#8b3c32";ctx.fillRect(o.x,0,w,o.top);ctx.fillStyle="#c65b4c";ctx.fillRect(o.x-5,o.top-15,w+10,15);
+ ctx.fillStyle="#8b3c32";ctx.fillRect(o.x,o.bottom,w,H-o.bottom);ctx.fillStyle="#c65b4c";ctx.fillRect(o.x-5,o.bottom,w+10,15);
+ ctx.fillStyle="#ffd166";for(let wy=o.bottom+35;wy<H-25;wy+=55){ctx.fillRect(o.x+12,wy,9,14);ctx.fillRect(o.x+29,wy,9,14)}
 }
-
-function createObstacle(){
-  const gap=Math.min(210,H*0.52);
-  const margin=35;
-  const available=Math.max(20,H-gap-margin*2);
-  const top=margin+Math.random()*available;
-
-  obstacles.push({
-    x:W+30,
-    top:top,
-    bottom:top+gap,
-    passed:false
-  });
-}
-
+function createObstacle(){const gap=Math.min(210,H*.52),margin=35,available=Math.max(20,H-gap-margin*2),top=margin+Math.random()*available;obstacles.push({x:W+30,top,bottom:top+gap})}
 function update(dt){
-  if(flyUp)player.vy-=620*dt;
-  if(flyDown)player.vy+=620*dt;
-
-  if(!flyUp&&!flyDown){
-    player.vy+=100*dt;
-  }
-
-  player.vy=Math.max(-260,Math.min(260,player.vy));
-  player.y+=player.vy*dt;
-
-  player.y=Math.max(25,Math.min(H-35,player.y));
-
-  // Distance in meters
-  distance+=(speed*dt)*0.012;
-
-  // Increase speed every 50 meters
-  while(distance>=nextSpeedDistance){
-    speed=Math.min(speed+22,430);
-    nextSpeedDistance+=50;
-  }
-
-  scoreEl.textContent=Math.floor(distance)+" m";
-
-  // Obstacles
-  obstacleTimer+=dt;
-  if(obstacleTimer>=2.3){
-    createObstacle();
-    obstacleTimer=0;
-  }
-
-  obstacles.forEach(o=>{
-    o.x-=speed*dt;
-
-    const playerLeft=player.x-10;
-    const playerRight=player.x+65;
-    const playerTop=player.y-20;
-    const playerBottom=player.y+22;
-
-    if(
-      playerRight>o.x &&
-      playerLeft<o.x+48 &&
-      (playerTop<o.top || playerBottom>o.bottom)
-    ){
-      endGame();
-    }
-  });
-
-  obstacles=obstacles.filter(o=>o.x>-70);
+ if(flyUp)player.vy-=620*dt;if(flyDown)player.vy+=620*dt;if(!flyUp&&!flyDown)player.vy+=100*dt;
+ player.vy=Math.max(-260,Math.min(260,player.vy));player.y+=player.vy*dt;player.y=Math.max(25,Math.min(H-35,player.y));
+ distance+=(speed*dt)*.012;while(distance>=nextSpeedDistance){speed=Math.min(speed+22,430);nextSpeedDistance+=50}
+ $("score").textContent=Math.floor(distance)+" m";obstacleTimer+=dt;if(obstacleTimer>=2.3){createObstacle();obstacleTimer=0}
+ obstacles.forEach(o=>{o.x-=speed*dt;const l=player.x-10,r=player.x+65,t=player.y-20,b=player.y+22;if(r>o.x&&l<o.x+48&&(t<o.top||b>o.bottom))endGame()});
+ obstacles=obstacles.filter(o=>o.x>-70);
 }
-
-function draw(dt){
-  drawBackground(dt);
-
-  obstacles.forEach(drawObstacle);
-  drawSanta();
-
-  // Current speed indicator
-  ctx.fillStyle="white";
-  ctx.font="bold 14px Arial";
-  ctx.fillText("SPEED: "+Math.round(speed),15,25);
-}
-
-function loop(time){
-  if(!running||paused)return;
-
-  if(!lastTime)lastTime=time;
-  let dt=(time-lastTime)/1000;
-  lastTime=time;
-  dt=Math.min(dt,0.035);
-
-  update(dt);
-  draw(dt);
-
-  if(running)requestAnimationFrame(loop);
-}
-
-function startGame(){
-  resetGame();
-}
-
-document.getElementById("startBtn").onclick=startGame;
-document.getElementById("restartBtn").onclick=startGame;
-
-document.getElementById("pause").onclick=()=>{
-  if(!running||gameOver)return;
-
-  paused=!paused;
-
-  if(paused){
-    document.getElementById("pause").textContent="▶";
-  }else{
-    document.getElementById("pause").textContent="Ⅱ";
-    lastTime=0;
-    requestAnimationFrame(loop);
-  }
-};
-
+function draw(dt){drawBackground(dt);obstacles.forEach(drawObstacle);drawSanta();ctx.fillStyle="white";ctx.font="bold 14px Arial";ctx.fillText("SPEED: "+Math.round(speed),15,25)}
+function loop(time){if(!running||paused)return;if(!lastTime)lastTime=time;let dt=Math.min((time-lastTime)/1000,.035);lastTime=time;update(dt);draw(dt);if(running)requestAnimationFrame(loop)}
 function setControl(button,direction){
-  button.addEventListener("pointerdown",e=>{
-    e.preventDefault();
-    if(direction==="up")flyUp=true;
-    if(direction==="down")flyDown=true;
-  });
-
-  button.addEventListener("pointerup",()=>{
-    if(direction==="up")flyUp=false;
-    if(direction==="down")flyDown=false;
-  });
-
-  button.addEventListener("pointerleave",()=>{
-    if(direction==="up")flyUp=false;
-    if(direction==="down")flyDown=false;
-  });
-
-  button.addEventListener("pointercancel",()=>{
-    if(direction==="up")flyUp=false;
-    if(direction==="down")flyDown=false;
-  });
+ const on=e=>{e.preventDefault();if(direction==="up")flyUp=true;else flyDown=true};
+ const off=()=>{if(direction==="up")flyUp=false;else flyDown=false};
+ button.addEventListener("pointerdown",on);["pointerup","pointerleave","pointercancel"].forEach(ev=>button.addEventListener(ev,off));
 }
-
-setControl(document.getElementById("up"),"up");
-setControl(document.getElementById("down"),"down");
-
-// Keyboard controls
-document.addEventListener("keydown",e=>{
-  if(e.key==="ArrowUp"||e.key==="w")flyUp=true;
-  if(e.key==="ArrowDown"||e.key==="s")flyDown=true;
-});
-
-document.addEventListener("keyup",e=>{
-  if(e.key==="ArrowUp"||e.key==="w")flyUp=false;
-  if(e.key==="ArrowDown"||e.key==="s")flyDown=false;
-});
-
-// Initial screen
-draw(0);
+setControl($("up"),"up");setControl($("down"),"down");
+$("pause").onclick=()=>{if(!running||gameOver)return;paused=!paused;$("pause").textContent=paused?"▶":"Ⅱ";if(!paused){lastTime=0;requestAnimationFrame(loop)}};
+document.addEventListener("keydown",e=>{if(e.key==="ArrowUp"||e.key==="w")flyUp=true;if(e.key==="ArrowDown"||e.key==="s")flyDown=true});
+document.addEventListener("keyup",e=>{if(e.key==="ArrowUp"||e.key==="w")flyUp=false;if(e.key==="ArrowDown"||e.key==="s")flyDown=false});
+drawAvatarChoices();resize();
+(async()=>{try{await initAuth();await refreshLeaderboard();await loadMessages()}catch(e){status("Setup needed: "+e.message);$("profileCover").classList.remove("hidden")}})();
 </script>
 </body>
 </html>
