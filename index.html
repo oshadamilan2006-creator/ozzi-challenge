@@ -1,1 +1,323 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OZZI CHALLENGE</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: #090710;
+  color: white;
+  font-family: Arial, sans-serif;
+  min-height: 100vh;
+  text-align: center;
+}
+
+header {
+  padding: 23px 10px;
+  background: #100b20;
+  border-bottom: 1px solid #54228a;
+}
+
+.logo {
+  font-size: 27px;
+  font-weight: 900;
+  color: #c084fc;
+  letter-spacing: 2px;
+  text-shadow: 0 0 15px #a855f7;
+}
+
+header p {
+  color: #aaa;
+  font-size: 11px;
+  margin-top: 7px;
+  letter-spacing: 3px;
+}
+
+.container {
+  width: 92%;
+  max-width: 450px;
+  margin: 25px auto;
+}
+
+.card {
+  background: #151020;
+  border: 1px solid #432267;
+  border-radius: 18px;
+  padding: 22px;
+  box-shadow: 0 0 25px #7e22ce18;
+}
+
+h2 {
+  color: #d8b4fe;
+  margin-bottom: 12px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 9px;
+  margin: 20px 0;
+}
+
+.stat {
+  background: #211633;
+  border: 1px solid #512b78;
+  border-radius: 12px;
+  padding: 14px 5px;
+}
+
+.stat small {
+  color: #aaa;
+  font-size: 11px;
+}
+
+.stat h2 {
+  margin: 8px 0 0;
+  font-size: 24px;
+  color: #c084fc;
+}
+
+button {
+  border: none;
+  cursor: pointer;
+  font-weight: bold;
+  font-size: 16px;
+  border-radius: 12px;
+}
+
+.start {
+  width: 100%;
+  padding: 17px;
+  color: white;
+  background: linear-gradient(90deg,#7e22ce,#c026d3);
+  box-shadow: 0 0 18px #a855f755;
+  margin-top: 10px;
+}
+
+#arena {
+  height: 330px;
+  margin-top: 20px;
+  background: #0c0815;
+  border: 2px solid #46216a;
+  border-radius: 16px;
+  position: relative;
+  overflow: hidden;
+  touch-action: manipulation;
+}
+
+#target {
+  width: 65px;
+  height: 65px;
+  border-radius: 50%;
+  position: absolute;
+  display: none;
+  background: radial-gradient(circle,#fff,#d8b4fe 30%,#9333ea 70%);
+  box-shadow: 0 0 15px #a855f7, 0 0 35px #9333ea;
+  cursor: pointer;
+  border: 3px solid white;
+}
+
+#message {
+  position: absolute;
+  width: 100%;
+  top: 44%;
+  color: #aaa;
+  padding: 10px;
+}
+
+#result {
+  display: none;
+  margin-top: 20px;
+}
+
+#result h1 {
+  font-size: 42px;
+  color: #c084fc;
+  margin: 15px;
+}
+
+.secondary {
+  background: #29163e;
+  color: white;
+  padding: 15px;
+  width: 100%;
+  margin-top: 10px;
+  border: 1px solid #8545b7;
+}
+
+footer {
+  color: #777;
+  font-size: 12px;
+  padding: 25px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">OZZI CHALLENGE</div>
+  <p>TEST YOUR REFLEX</p>
+</header>
+
+<div class="container">
+
+<div class="card">
+  <h2>REFLEX ARENA</h2>
+  <p style="color:#aaa;font-size:13px">
+    Tap the glowing target as fast as possible!
+  </p>
+
+  <div class="stats">
+    <div class="stat">
+      <small>SCORE</small>
+      <h2 id="score">0</h2>
+    </div>
+
+    <div class="stat">
+      <small>TIME</small>
+      <h2 id="time">30</h2>
+    </div>
+
+    <div class="stat">
+      <small>BEST</small>
+      <h2 id="best">0</h2>
+    </div>
+  </div>
+
+  <button class="start" id="startBtn" onclick="startGame()">
+    START GAME
+  </button>
+
+  <div id="arena">
+    <div id="message">PRESS START TO PLAY</div>
+    <button id="target" aria-label="Tap target"
+      onclick="hitTarget()"></button>
+  </div>
+
+  <div id="result">
+    <h2>GAME OVER!</h2>
+    <h1 id="finalScore">0</h1>
+    <p style="color:#aaa">YOUR FINAL SCORE</p>
+    <button class="start" onclick="startGame()">
+      PLAY AGAIN
+    </button>
+  </div>
+
+  <button class="secondary" onclick="showRules()">
+    HOW TO PLAY
+  </button>
+</div>
+</div>
+
+<footer>
+  © 2026 OZZI CHALLENGE | ALL RIGHTS RESERVED
+</footer>
+
+<script>
+let score = 0;
+let time = 30;
+let playing = false;
+let timer = null;
+let best = Number(localStorage.getItem("ozziBest") || 0);
+
+const scoreBox = document.getElementById("score");
+const timeBox = document.getElementById("time");
+const bestBox = document.getElementById("best");
+const target = document.getElementById("target");
+const arena = document.getElementById("arena");
+const message = document.getElementById("message");
+const result = document.getElementById("result");
+const startBtn = document.getElementById("startBtn");
+
+bestBox.textContent = best;
+
+function moveTarget() {
+  const maxX = arena.clientWidth - target.offsetWidth;
+  const maxY = arena.clientHeight - target.offsetHeight;
+
+  target.style.left = Math.floor(Math.random() * maxX) + "px";
+  target.style.top = Math.floor(Math.random() * maxY) + "px";
+}
+
+function startGame() {
+  clearInterval(timer);
+
+  score = 0;
+  time = 30;
+  playing = true;
+
+  scoreBox.textContent = score;
+  timeBox.textContent = time;
+
+  result.style.display = "none";
+  startBtn.style.display = "none";
+  message.style.display = "none";
+  target.style.display = "block";
+
+  moveTarget();
+
+  timer = setInterval(function() {
+    time--;
+    timeBox.textContent = time;
+
+    if(time <= 0) {
+      endGame();
+    }
+  }, 1000);
+}
+
+function hitTarget() {
+  if(!playing) return;
+
+  score += 10;
+  scoreBox.textContent = score;
+
+  if(score > best) {
+    best = score;
+    localStorage.setItem("ozziBest", best);
+    bestBox.textContent = best;
+  }
+
+  moveTarget();
+}
+
+function endGame() {
+  playing = false;
+  clearInterval(timer);
+
+  target.style.display = "none";
+  result.style.display = "block";
+  startBtn.style.display = "block";
+  startBtn.textContent = "PLAY AGAIN";
+
+  message.style.display = "block";
+  message.textContent = "CHALLENGE COMPLETED!";
+
+  document.getElementById("finalScore").textContent = score;
+}
+
+function showRules() {
+  alert(
+    "OZZI CHALLENGE RULES\n\n" +
+    "1. Press START GAME.\n" +
+    "2. Tap the glowing target.\n" +
+    "3. Each correct tap gives 10 points.\n" +
+    "4. You have 30 seconds.\n" +
+    "5. Get the highest score!"
+  );
+}
+</script>
+
+</body>
+</html>
+
