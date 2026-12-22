@@ -3,321 +3,465 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>OZZI CHALLENGE</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>SANTA RUN - OZZI</title>
 
 <style>
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
+*{box-sizing:border-box}
+body{
+ margin:0;background:#090b20;color:white;
+ font-family:Arial,sans-serif;
+ overflow:hidden;touch-action:none;
 }
-
-body {
-  background: #090710;
-  color: white;
-  font-family: Arial, sans-serif;
-  min-height: 100vh;
-  text-align: center;
+header{
+ height:62px;background:#120d29;
+ display:flex;align-items:center;
+ justify-content:space-between;padding:0 16px;
+ border-bottom:2px solid #9b42e8;
 }
-
-header {
-  padding: 23px 10px;
-  background: #100b20;
-  border-bottom: 1px solid #54228a;
+.logo{font-size:23px;font-weight:900;color:#d9a6ff}
+.logo span{color:#ffdc68}
+.stats{display:flex;gap:12px;font-size:13px}
+.stat b{color:#ffe27a}
+.game{
+ width:100%;height:calc(100dvh - 62px - 95px);
+ position:relative;overflow:hidden;
+ background:#111a43;
 }
-
-.logo {
-  font-size: 27px;
-  font-weight: 900;
-  color: #c084fc;
-  letter-spacing: 2px;
-  text-shadow: 0 0 15px #a855f7;
+canvas{width:100%;height:100%;display:block}
+#startScreen,#overScreen,#pauseScreen{
+ position:absolute;inset:0;
+ background:#080a20dc;
+ display:flex;flex-direction:column;
+ align-items:center;justify-content:center;
+ text-align:center;padding:20px;
 }
-
-header p {
-  color: #aaa;
-  font-size: 11px;
-  margin-top: 7px;
-  letter-spacing: 3px;
+#overScreen,#pauseScreen{display:none}
+h1{font-size:43px;color:#e5b4ff;margin:8px}
+.sub{color:#ddd;font-size:14px}
+button{
+ border:0;border-radius:14px;padding:15px 32px;
+ font-size:17px;font-weight:bold;
+ background:linear-gradient(90deg,#922be8,#e33d9b);
+ color:white;box-shadow:0 0 20px #a855f788;
 }
-
-.container {
-  width: 92%;
-  max-width: 450px;
-  margin: 25px auto;
+#startScreen button,#overScreen button,#pauseScreen button{
+ margin-top:20px;
 }
-
-.card {
-  background: #151020;
-  border: 1px solid #432267;
-  border-radius: 18px;
-  padding: 22px;
-  box-shadow: 0 0 25px #7e22ce18;
+#pauseBtn{
+ position:absolute;right:12px;top:12px;
+ padding:9px 14px;font-size:14px;
+ background:#251447;
 }
-
-h2 {
-  color: #d8b4fe;
-  margin-bottom: 12px;
+.controls{
+ height:95px;background:#100b25;
+ display:flex;align-items:center;justify-content:center;
+ gap:16px;border-top:2px solid #59218c;
 }
-
-.stats {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 9px;
-  margin: 20px 0;
+.control{
+ width:44%;max-width:180px;height:65px;
+ background:#32175a;border:2px solid #c084fc;
+ border-radius:17px;font-size:18px;
+ touch-action:none;
 }
-
-.stat {
-  background: #211633;
-  border: 1px solid #512b78;
-  border-radius: 12px;
-  padding: 14px 5px;
-}
-
-.stat small {
-  color: #aaa;
-  font-size: 11px;
-}
-
-.stat h2 {
-  margin: 8px 0 0;
-  font-size: 24px;
-  color: #c084fc;
-}
-
-button {
-  border: none;
-  cursor: pointer;
-  font-weight: bold;
-  font-size: 16px;
-  border-radius: 12px;
-}
-
-.start {
-  width: 100%;
-  padding: 17px;
-  color: white;
-  background: linear-gradient(90deg,#7e22ce,#c026d3);
-  box-shadow: 0 0 18px #a855f755;
-  margin-top: 10px;
-}
-
-#arena {
-  height: 330px;
-  margin-top: 20px;
-  background: #0c0815;
-  border: 2px solid #46216a;
-  border-radius: 16px;
-  position: relative;
-  overflow: hidden;
-  touch-action: manipulation;
-}
-
-#target {
-  width: 65px;
-  height: 65px;
-  border-radius: 50%;
-  position: absolute;
-  display: none;
-  background: radial-gradient(circle,#fff,#d8b4fe 30%,#9333ea 70%);
-  box-shadow: 0 0 15px #a855f7, 0 0 35px #9333ea;
-  cursor: pointer;
-  border: 3px solid white;
-}
-
-#message {
-  position: absolute;
-  width: 100%;
-  top: 44%;
-  color: #aaa;
-  padding: 10px;
-}
-
-#result {
-  display: none;
-  margin-top: 20px;
-}
-
-#result h1 {
-  font-size: 42px;
-  color: #c084fc;
-  margin: 15px;
-}
-
-.secondary {
-  background: #29163e;
-  color: white;
-  padding: 15px;
-  width: 100%;
-  margin-top: 10px;
-  border: 1px solid #8545b7;
-}
-
-footer {
-  color: #777;
-  font-size: 12px;
-  padding: 25px;
-}
+.hint{font-size:12px;color:#c5b5d8;margin-top:12px}
 </style>
 </head>
 
 <body>
 
 <header>
-  <div class="logo">OZZI CHALLENGE</div>
-  <p>TEST YOUR REFLEX</p>
+ <div class="logo">🎅 SANTA <span>RUN</span></div>
+ <div class="stats">
+  <div>🎁 <b id="score">0</b></div>
+  <div>⭐ <b id="best">0</b></div>
+ </div>
 </header>
 
-<div class="container">
+<div class="game">
+ <canvas id="canvas"></canvas>
 
-<div class="card">
-  <h2>REFLEX ARENA</h2>
-  <p style="color:#aaa;font-size:13px">
-    Tap the glowing target as fast as possible!
-  </p>
+ <button id="pauseBtn" onclick="pauseGame()">Ⅱ</button>
 
-  <div class="stats">
-    <div class="stat">
-      <small>SCORE</small>
-      <h2 id="score">0</h2>
-    </div>
+ <div id="startScreen">
+  <div style="font-size:65px">🎅🦌</div>
+  <h1>SANTA RUN</h1>
+  <p class="sub">A CHRISTMAS ADVENTURE</p>
+  <p>🎁 Collect Gifts • ⭐ Collect Stars</p>
+  <button onclick="startGame()">START GAME</button>
+  <p class="hint">Hold to fly UP • Release to fly DOWN</p>
+  <p class="hint">A GAME BY OZZI</p>
+ </div>
 
-    <div class="stat">
-      <small>TIME</small>
-      <h2 id="time">30</h2>
-    </div>
+ <div id="overScreen">
+  <div style="font-size:60px">🎄</div>
+  <h1>GAME OVER</h1>
+  <p>Your Score</p>
+  <h1 id="finalScore">0</h1>
+  <button onclick="startGame()">PLAY AGAIN</button>
+ </div>
 
-    <div class="stat">
-      <small>BEST</small>
-      <h2 id="best">0</h2>
-    </div>
-  </div>
-
-  <button class="start" id="startBtn" onclick="startGame()">
-    START GAME
-  </button>
-
-  <div id="arena">
-    <div id="message">PRESS START TO PLAY</div>
-    <button id="target" aria-label="Tap target"
-      onclick="hitTarget()"></button>
-  </div>
-
-  <div id="result">
-    <h2>GAME OVER!</h2>
-    <h1 id="finalScore">0</h1>
-    <p style="color:#aaa">YOUR FINAL SCORE</p>
-    <button class="start" onclick="startGame()">
-      PLAY AGAIN
-    </button>
-  </div>
-
-  <button class="secondary" onclick="showRules()">
-    HOW TO PLAY
-  </button>
-</div>
+ <div id="pauseScreen">
+  <h1>PAUSED</h1>
+  <button onclick="resumeGame()">RESUME</button>
+ </div>
 </div>
 
-<footer>
-  © 2026 OZZI CHALLENGE | ALL RIGHTS RESERVED
-</footer>
+<div class="controls">
+ <button class="control" id="up">⬆ FLY UP</button>
+ <button class="control" id="down">⬇ FLY DOWN</button>
+</div>
 
 <script>
-let score = 0;
-let time = 30;
-let playing = false;
-let timer = null;
-let best = Number(localStorage.getItem("ozziBest") || 0);
+const canvas=document.getElementById("canvas");
+const ctx=canvas.getContext("2d");
 
-const scoreBox = document.getElementById("score");
-const timeBox = document.getElementById("time");
-const bestBox = document.getElementById("best");
-const target = document.getElementById("target");
-const arena = document.getElementById("arena");
-const message = document.getElementById("message");
-const result = document.getElementById("result");
-const startBtn = document.getElementById("startBtn");
+let W=0,H=0;
+function resize(){
+ const r=canvas.getBoundingClientRect();
+ W=canvas.width=r.width;
+ H=canvas.height=r.height;
+}
+window.addEventListener("resize",resize);
+resize();
 
-bestBox.textContent = best;
+let running=false,paused=false;
+let score=0,best=Number(localStorage.getItem("santaBest")||0);
+let speed=3,frame=0;
+let gifts=[],obstacles=[],stars=[],snow=[];
+let shield=0,magnet=0;
+let flyUp=false,flyDown=false;
+let player={x:100,y:180,vy:0};
 
-function moveTarget() {
-  const maxX = arena.clientWidth - target.offsetWidth;
-  const maxY = arena.clientHeight - target.offsetHeight;
+document.getElementById("best").textContent=best;
 
-  target.style.left = Math.floor(Math.random() * maxX) + "px";
-  target.style.top = Math.floor(Math.random() * maxY) + "px";
+for(let i=0;i<65;i++){
+ snow.push({
+  x:Math.random()*800,
+  y:Math.random()*800,
+  s:1+Math.random()*3,
+  v:1+Math.random()*2
+ });
 }
 
-function startGame() {
-  clearInterval(timer);
-
-  score = 0;
-  time = 30;
-  playing = true;
-
-  scoreBox.textContent = score;
-  timeBox.textContent = time;
-
-  result.style.display = "none";
-  startBtn.style.display = "none";
-  message.style.display = "none";
-  target.style.display = "block";
-
-  moveTarget();
-
-  timer = setInterval(function() {
-    time--;
-    timeBox.textContent = time;
-
-    if(time <= 0) {
-      endGame();
-    }
-  }, 1000);
+function roundedRect(x,y,w,h,r,color){
+ ctx.fillStyle=color;
+ ctx.beginPath();
+ ctx.roundRect(x,y,w,h,r);
+ ctx.fill();
 }
 
-function hitTarget() {
-  if(!playing) return;
+function drawBackground(){
+ const g=ctx.createLinearGradient(0,0,0,H);
+ g.addColorStop(0,"#10163e");
+ g.addColorStop(1,"#49245d");
+ ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
 
-  score += 10;
-  scoreBox.textContent = score;
+ // Moon
+ ctx.fillStyle="#fff0bd";
+ ctx.beginPath();ctx.arc(W*.78,H*.17,30,0,Math.PI*2);ctx.fill();
 
-  if(score > best) {
-    best = score;
-    localStorage.setItem("ozziBest", best);
-    bestBox.textContent = best;
+ // Stars
+ for(let i=0;i<30;i++){
+  let x=(i*127-frame*.2)%(W+20);
+  let y=(i*71)%H;
+  ctx.fillStyle="#ffffff99";
+  ctx.fillRect(x,y,2,2);
+ }
+
+ // Snow
+ snow.forEach(s=>{
+  s.x-=s.v;
+  if(s.x<0){s.x=W;s.y=Math.random()*H}
+  ctx.fillStyle="#ffffffaa";
+  ctx.beginPath();
+  ctx.arc(s.x,s.y,s.s,0,Math.PI*2);
+  ctx.fill();
+ });
+
+ // Distant hills
+ ctx.fillStyle="#1d3155";
+ ctx.beginPath();
+ ctx.moveTo(0,H*.76);
+ for(let x=0;x<=W;x+=40){
+  ctx.lineTo(x,H*.70+Math.sin(x*.025)*22);
+ }
+ ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.fill();
+
+ // Ground
+ ctx.fillStyle="#e9f4ff";
+ ctx.fillRect(0,H-15,W,15);
+}
+
+function drawSleigh(){
+ ctx.save();
+ ctx.translate(player.x,player.y);
+
+ // Reindeer harness
+ ctx.strokeStyle="#f2c56b";
+ ctx.lineWidth=3;
+ ctx.beginPath();
+ ctx.moveTo(-42,-4);ctx.lineTo(-72,-4);
+ ctx.stroke();
+
+ // Reindeer
+ for(let i=0;i<2;i++){
+  let x=-75-i*30;
+  ctx.fillStyle="#a65c31";
+  ctx.beginPath();ctx.ellipse(x,0,17,10,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#e8b17a";
+  ctx.beginPath();ctx.arc(x+12,-10,9,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#fff";
+  ctx.fillRect(x+14,-19,3,9);
+  ctx.fillRect(x+5,-20,3,9);
+  ctx.fillStyle="#c22";
+  ctx.beginPath();ctx.arc(x+20,-10,3,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle="#482b1e";ctx.lineWidth=2;
+  ctx.beginPath();
+  ctx.moveTo(x-7,7);ctx.lineTo(x-9,15);
+  ctx.moveTo(x+7,7);ctx.lineTo(x+6,15);
+  ctx.stroke();
+ }
+
+ // Sleigh runners
+ ctx.strokeStyle="#ffd36a";ctx.lineWidth=4;
+ ctx.beginPath();
+ ctx.moveTo(-48,15);ctx.quadraticCurveTo(0,30,48,15);
+ ctx.stroke();
+
+ // Sleigh body
+ ctx.fillStyle="#d51f3b";
+ ctx.beginPath();
+ ctx.moveTo(-45,0);ctx.lineTo(38,0);
+ ctx.lineTo(30,18);ctx.lineTo(-35,18);
+ ctx.closePath();ctx.fill();
+
+ ctx.fillStyle="#ffd36a";
+ ctx.fillRect(-39,-4,76,5);
+
+ // Santa
+ ctx.fillStyle="#f0b58c";
+ ctx.beginPath();ctx.arc(-2,-22,13,0,Math.PI*2);ctx.fill();
+
+ ctx.fillStyle="#d92038";
+ ctx.fillRect(-16,-35,29,9);
+ ctx.beginPath();ctx.arc(-2,-38,14,Math.PI,0);ctx.fill();
+ ctx.fillStyle="white";
+ ctx.beginPath();ctx.arc(-15,-36,5,0,Math.PI*2);ctx.fill();
+ ctx.fillRect(-14,-26,25,5);
+
+ // Beard
+ ctx.fillStyle="white";
+ ctx.beginPath();ctx.arc(4,-17,9,0,Math.PI);ctx.fill();
+
+ // Shield
+ if(shield>0){
+  ctx.strokeStyle="#53eaff";
+  ctx.lineWidth=4;
+  ctx.beginPath();ctx.ellipse(-4,-6,57,38,0,0,Math.PI*2);
+  ctx.stroke();
+ }
+ ctx.restore();
+}
+
+function drawGift(g){
+ ctx.save();ctx.translate(g.x,g.y);
+ ctx.fillStyle="#d82342";
+ ctx.fillRect(-12,-12,24,24);
+ ctx.fillStyle="#ffd64d";
+ ctx.fillRect(-3,-12,6,24);
+ ctx.fillRect(-12,-3,24,6);
+ ctx.strokeStyle="#ffe17b";ctx.lineWidth=2;
+ ctx.beginPath();ctx.ellipse(-4,-14,5,4,.4,0,Math.PI*2);
+ ctx.ellipse(4,-14,5,4,-.4,0,Math.PI*2);ctx.stroke();
+ ctx.restore();
+}
+
+function drawStar(s){
+ ctx.save();ctx.translate(s.x,s.y);
+ ctx.fillStyle="#ffdf4f";
+ ctx.shadowColor="#ffdc40";ctx.shadowBlur=15;
+ ctx.beginPath();
+ for(let i=0;i<10;i++){
+  let a=i*Math.PI/5-Math.PI/2;
+  let r=i%2?7:15;
+  ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r);
+ }
+ ctx.closePath();ctx.fill();
+ ctx.shadowBlur=0;ctx.restore();
+}
+
+function drawObstacle(o){
+ if(o.type==="chimney"){
+  ctx.fillStyle="#8d303e";
+  ctx.fillRect(o.x,o.y,o.w,o.h);
+  ctx.fillStyle="#d75a61";
+  ctx.fillRect(o.x-5,o.y,o.w+10,9);
+  ctx.fillStyle="#ffd5d5";
+  for(let y=o.y+18;y<o.y+o.h;y+=23)
+   ctx.fillRect(o.x+7,y,o.w-14,4);
+ }else{
+  ctx.fillStyle="#243e65";
+  ctx.fillRect(o.x,o.y,o.w,o.h);
+  ctx.fillStyle="#a6e9ff";
+  for(let y=o.y+12;y<o.y+o.h-5;y+=23)
+   for(let x=o.x+8;x<o.x+o.w-5;x+=19)
+    ctx.fillRect(x,y,8,9);
+ }
+}
+
+function addObstacle(){
+ let gap=125;
+ let top=40+Math.random()*(H-gap-110);
+ obstacles.push({x:W+30,y:0,w:45,h:top,type:"chimney"});
+ obstacles.push({x:W+30,y:top+gap,w:45,h:H-top-gap-15,type:"building"});
+}
+
+function startGame(){
+ score=0;speed=3;frame=0;
+ player.y=H*.48;player.vy=0;
+ obstacles=[];gifts=[];stars=[];
+ shield=0;magnet=0;
+ running=true;paused=false;
+ document.getElementById("startScreen").style.display="none";
+ document.getElementById("overScreen").style.display="none";
+ document.getElementById("pauseScreen").style.display="none";
+ document.getElementById("pauseBtn").style.display="block";
+ loop();
+}
+
+function endGame(){
+ running=false;
+ document.getElementById("finalScore").textContent=score;
+ document.getElementById("overScreen").style.display="flex";
+ if(score>best){
+  best=score;
+  localStorage.setItem("santaBest",best);
+  document.getElementById("best").textContent=best;
+ }
+}
+
+function pauseGame(){
+ if(!running)return;
+ paused=true;
+ document.getElementById("pauseScreen").style.display="flex";
+}
+function resumeGame(){
+ paused=false;
+ document.getElementById("pauseScreen").style.display="none";
+ loop();
+}
+
+function hit(a,b){
+ return a.x-35<b.x+b.w && a.x+35>b.x &&
+        a.y-20<b.y+b.h && a.y+20>b.y;
+}
+
+function loop(){
+ if(!running||paused)return;
+ frame++;
+
+ drawBackground();
+
+ // Player movement
+ if(flyUp)player.vy-=.55;
+ else if(flyDown)player.vy+=.55;
+ else player.vy+=.15;
+
+ player.vy=Math.max(-5,Math.min(5,player.vy));
+ player.y+=player.vy;
+
+ if(player.y<28)player.y=28;
+ if(player.y>H-42)player.y=H-42;
+
+ // Obstacles
+ if(frame%105===0)addObstacle();
+
+ obstacles.forEach(o=>o.x-=speed);
+ obstacles=obstacles.filter(o=>o.x>-100);
+
+ // Bonus gifts
+ if(frame%145===0)
+  gifts.push({x:W+20,y:60+Math.random()*(H-130)});
+
+ gifts.forEach(g=>g.x-=speed);
+ gifts=gifts.filter(g=>g.x>-40);
+
+ // Stars
+ if(frame%220===0)
+  stars.push({x:W+20,y:50+Math.random()*(H-100)});
+
+ stars.forEach(s=>s.x-=speed);
+ stars=stars.filter(s=>s.x>-40);
+
+ // Draw obstacles
+ obstacles.forEach(o=>{
+  drawObstacle(o);
+  if(hit(player,o)){
+   if(shield>0){shield=0;o.x=-200}
+   else endGame();
   }
+ });
 
-  moveTarget();
+ // Collect gifts
+ gifts.forEach((g,i)=>{
+  drawGift(g);
+  if(Math.hypot(player.x-g.x,player.y-g.y)<35){
+   score+=10;
+   gifts.splice(i,1);
+  }
+ });
+
+ // Collect stars
+ stars.forEach((s,i)=>{
+  drawStar(s);
+  if(Math.hypot(player.x-s.x,player.y-s.y)<32){
+   score+=25;
+   shield=240;
+   stars.splice(i,1);
+  }
+ });
+
+ if(shield>0)shield--;
+ if(frame%450===0)speed+=.3;
+
+ drawSleigh();
+
+ document.getElementById("score").textContent=score;
+
+ if(running)requestAnimationFrame(loop);
 }
 
-function endGame() {
-  playing = false;
-  clearInterval(timer);
-
-  target.style.display = "none";
-  result.style.display = "block";
-  startBtn.style.display = "block";
-  startBtn.textContent = "PLAY AGAIN";
-
-  message.style.display = "block";
-  message.textContent = "CHALLENGE COMPLETED!";
-
-  document.getElementById("finalScore").textContent = score;
+// Touch controls
+function bindControl(id,up){
+ const el=document.getElementById(id);
+ el.addEventListener("pointerdown",e=>{
+  e.preventDefault();
+  if(up)flyUp=true;else flyDown=true;
+ });
+ ["pointerup","pointercancel","pointerleave"].forEach(event=>{
+  el.addEventListener(event,()=>{
+   if(up)flyUp=false;else flyDown=false;
+  });
+ });
 }
+bindControl("up",true);
+bindControl("down",false);
 
-function showRules() {
-  alert(
-    "OZZI CHALLENGE RULES\n\n" +
-    "1. Press START GAME.\n" +
-    "2. Tap the glowing target.\n" +
-    "3. Each correct tap gives 10 points.\n" +
-    "4. You have 30 seconds.\n" +
-    "5. Get the highest score!"
-  );
-}
+// Keyboard
+window.addEventListener("keydown",e=>{
+ if(e.code==="Space"||e.code==="ArrowUp")flyUp=true;
+ if(e.code==="ArrowDown")flyDown=true;
+});
+window.addEventListener("keyup",e=>{
+ if(e.code==="Space"||e.code==="ArrowUp")flyUp=false;
+ if(e.code==="ArrowDown")flyDown=false;
+});
+
+document.getElementById("pauseBtn").style.display="none";
+
+drawBackground();
+drawSleigh();
 </script>
-
 </body>
 </html>
-
