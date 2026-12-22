@@ -3,465 +3,581 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>SANTA RUN - OZZI</title>
-
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SANTA RUN</title>
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;background:#090b20;color:white;
- font-family:Arial,sans-serif;
- overflow:hidden;touch-action:none;
+  margin:0;
+  background:#090710;
+  color:white;
+  font-family:Arial,sans-serif;
+  overflow:hidden;
 }
 header{
- height:62px;background:#120d29;
- display:flex;align-items:center;
- justify-content:space-between;padding:0 16px;
- border-bottom:2px solid #9b42e8;
+  height:62px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 16px;
+  background:#140d20;
+  border-bottom:1px solid #39234d;
 }
-.logo{font-size:23px;font-weight:900;color:#d9a6ff}
-.logo span{color:#ffdc68}
-.stats{display:flex;gap:12px;font-size:13px}
-.stat b{color:#ffe27a}
-.game{
- width:100%;height:calc(100dvh - 62px - 95px);
- position:relative;overflow:hidden;
- background:#111a43;
+.logo{
+  color:#c084fc;
+  font-size:23px;
+  font-weight:bold;
 }
-canvas{width:100%;height:100%;display:block}
-#startScreen,#overScreen,#pauseScreen{
- position:absolute;inset:0;
- background:#080a20dc;
- display:flex;flex-direction:column;
- align-items:center;justify-content:center;
- text-align:center;padding:20px;
+.stats{
+  display:flex;
+  gap:15px;
+  font-size:13px;
+  text-align:center;
 }
-#overScreen,#pauseScreen{display:none}
-h1{font-size:43px;color:#e5b4ff;margin:8px}
-.sub{color:#ddd;font-size:14px}
-button{
- border:0;border-radius:14px;padding:15px 32px;
- font-size:17px;font-weight:bold;
- background:linear-gradient(90deg,#922be8,#e33d9b);
- color:white;box-shadow:0 0 20px #a855f788;
+.stats b{
+  display:block;
+  color:#f0abfc;
+  font-size:19px;
+  margin-top:3px;
 }
-#startScreen button,#overScreen button,#pauseScreen button{
- margin-top:20px;
-}
-#pauseBtn{
- position:absolute;right:12px;top:12px;
- padding:9px 14px;font-size:14px;
- background:#251447;
+#game{
+  display:block;
+  width:100%;
+  height:calc(100dvh - 157px);
+  background:#111020;
 }
 .controls{
- height:95px;background:#100b25;
- display:flex;align-items:center;justify-content:center;
- gap:16px;border-top:2px solid #59218c;
+  height:95px;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:22px;
+  background:#140d20;
 }
 .control{
- width:44%;max-width:180px;height:65px;
- background:#32175a;border:2px solid #c084fc;
- border-radius:17px;font-size:18px;
- touch-action:none;
+  width:105px;
+  height:58px;
+  border:1px solid #a855f7;
+  border-radius:15px;
+  background:#301449;
+  color:white;
+  font-size:19px;
+  font-weight:bold;
+  touch-action:none;
 }
-.hint{font-size:12px;color:#c5b5d8;margin-top:12px}
+.control:active{background:#7136a0}
+#pause{
+  width:75px;
+  background:#24152f;
+}
+.overlay{
+  position:fixed;
+  inset:62px 0 95px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:#080611cc;
+  z-index:5;
+}
+.panel{
+  width:85%;
+  max-width:330px;
+  padding:25px;
+  text-align:center;
+  background:#1b1028;
+  border:1px solid #a855f7;
+  border-radius:20px;
+}
+.panel h1{color:#d8b4fe}
+.panel button{
+  padding:13px 25px;
+  background:#9333ea;
+  border:0;
+  border-radius:12px;
+  color:white;
+  font-size:17px;
+  font-weight:bold;
+}
+.hidden{display:none}
 </style>
 </head>
-
 <body>
 
 <header>
- <div class="logo">🎅 SANTA <span>RUN</span></div>
- <div class="stats">
-  <div>🎁 <b id="score">0</b></div>
-  <div>⭐ <b id="best">0</b></div>
- </div>
+  <div class="logo">🎅 SANTA RUN</div>
+  <div class="stats">
+    <div>DISTANCE<b id="score">0 m</b></div>
+    <div>BEST<b id="best">0 m</b></div>
+  </div>
 </header>
 
-<div class="game">
- <canvas id="canvas"></canvas>
-
- <button id="pauseBtn" onclick="pauseGame()">Ⅱ</button>
-
- <div id="startScreen">
-  <div style="font-size:65px">🎅🦌</div>
-  <h1>SANTA RUN</h1>
-  <p class="sub">A CHRISTMAS ADVENTURE</p>
-  <p>🎁 Collect Gifts • ⭐ Collect Stars</p>
-  <button onclick="startGame()">START GAME</button>
-  <p class="hint">Hold to fly UP • Release to fly DOWN</p>
-  <p class="hint">A GAME BY OZZI</p>
- </div>
-
- <div id="overScreen">
-  <div style="font-size:60px">🎄</div>
-  <h1>GAME OVER</h1>
-  <p>Your Score</p>
-  <h1 id="finalScore">0</h1>
-  <button onclick="startGame()">PLAY AGAIN</button>
- </div>
-
- <div id="pauseScreen">
-  <h1>PAUSED</h1>
-  <button onclick="resumeGame()">RESUME</button>
- </div>
-</div>
+<canvas id="game"></canvas>
 
 <div class="controls">
- <button class="control" id="up">⬆ FLY UP</button>
- <button class="control" id="down">⬇ FLY DOWN</button>
+  <button class="control" id="up">⬆ UP</button>
+  <button class="control" id="pause">Ⅱ</button>
+  <button class="control" id="down">⬇ DOWN</button>
+</div>
+
+<div class="overlay" id="startScreen">
+  <div class="panel">
+    <h1>🎄 SANTA RUN</h1>
+    <p>Fly through the Christmas sky!</p>
+    <p>Avoid the chimneys and buildings.</p>
+    <button id="startBtn">START GAME</button>
+  </div>
+</div>
+
+<div class="overlay hidden" id="endScreen">
+  <div class="panel">
+    <h1>GAME OVER</h1>
+    <p>Your distance</p>
+    <h2 id="finalScore">0 m</h2>
+    <button id="restartBtn">PLAY AGAIN</button>
+  </div>
 </div>
 
 <script>
-const canvas=document.getElementById("canvas");
+const canvas=document.getElementById("game");
 const ctx=canvas.getContext("2d");
 
+const scoreEl=document.getElementById("score");
+const bestEl=document.getElementById("best");
+const startScreen=document.getElementById("startScreen");
+const endScreen=document.getElementById("endScreen");
+
 let W=0,H=0;
+let running=false;
+let paused=false;
+let gameOver=false;
+
+let distance=0;
+let speed=180;
+let nextSpeedDistance=50;
+let lastTime=0;
+let obstacleTimer=0;
+
+let obstacles=[];
+let snow=[];
+
+let best=Number(localStorage.getItem("santaBest")||0);
+bestEl.textContent=Math.floor(best)+" m";
+
+const player={
+  x:100,
+  y:200,
+  vy:0,
+  width:100,
+  height:50
+};
+
+let flyUp=false;
+let flyDown=false;
+
 function resize(){
- const r=canvas.getBoundingClientRect();
- W=canvas.width=r.width;
- H=canvas.height=r.height;
+  const rect=canvas.getBoundingClientRect();
+  const oldH=H;
+  W=rect.width;
+  H=rect.height;
+
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  canvas.width=Math.floor(W*dpr);
+  canvas.height=Math.floor(H*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+
+  if(!oldH)player.y=H/2;
+  else player.y=player.y/oldH*H;
+
+  player.x=Math.max(80,W*0.16);
+
+  snow=Array.from({length:65},()=>({
+    x:Math.random()*W,
+    y:Math.random()*H,
+    r:Math.random()*2+0.5,
+    s:Math.random()*35+15
+  }));
 }
 window.addEventListener("resize",resize);
 resize();
 
-let running=false,paused=false;
-let score=0,best=Number(localStorage.getItem("santaBest")||0);
-let speed=3,frame=0;
-let gifts=[],obstacles=[],stars=[],snow=[];
-let shield=0,magnet=0;
-let flyUp=false,flyDown=false;
-let player={x:100,y:180,vy:0};
+function resetGame(){
+  distance=0;
+  speed=180;
+  nextSpeedDistance=50;
+  obstacleTimer=0;
+  obstacles=[];
+  player.y=H/2;
+  player.vy=0;
+  flyUp=false;
+  flyDown=false;
+  paused=false;
+  gameOver=false;
+  lastTime=0;
 
-document.getElementById("best").textContent=best;
+  scoreEl.textContent="0 m";
+  endScreen.classList.add("hidden");
+  startScreen.classList.add("hidden");
 
-for(let i=0;i<65;i++){
- snow.push({
-  x:Math.random()*800,
-  y:Math.random()*800,
-  s:1+Math.random()*3,
-  v:1+Math.random()*2
- });
-}
-
-function roundedRect(x,y,w,h,r,color){
- ctx.fillStyle=color;
- ctx.beginPath();
- ctx.roundRect(x,y,w,h,r);
- ctx.fill();
-}
-
-function drawBackground(){
- const g=ctx.createLinearGradient(0,0,0,H);
- g.addColorStop(0,"#10163e");
- g.addColorStop(1,"#49245d");
- ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
-
- // Moon
- ctx.fillStyle="#fff0bd";
- ctx.beginPath();ctx.arc(W*.78,H*.17,30,0,Math.PI*2);ctx.fill();
-
- // Stars
- for(let i=0;i<30;i++){
-  let x=(i*127-frame*.2)%(W+20);
-  let y=(i*71)%H;
-  ctx.fillStyle="#ffffff99";
-  ctx.fillRect(x,y,2,2);
- }
-
- // Snow
- snow.forEach(s=>{
-  s.x-=s.v;
-  if(s.x<0){s.x=W;s.y=Math.random()*H}
-  ctx.fillStyle="#ffffffaa";
-  ctx.beginPath();
-  ctx.arc(s.x,s.y,s.s,0,Math.PI*2);
-  ctx.fill();
- });
-
- // Distant hills
- ctx.fillStyle="#1d3155";
- ctx.beginPath();
- ctx.moveTo(0,H*.76);
- for(let x=0;x<=W;x+=40){
-  ctx.lineTo(x,H*.70+Math.sin(x*.025)*22);
- }
- ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.fill();
-
- // Ground
- ctx.fillStyle="#e9f4ff";
- ctx.fillRect(0,H-15,W,15);
-}
-
-function drawSleigh(){
- ctx.save();
- ctx.translate(player.x,player.y);
-
- // Reindeer harness
- ctx.strokeStyle="#f2c56b";
- ctx.lineWidth=3;
- ctx.beginPath();
- ctx.moveTo(-42,-4);ctx.lineTo(-72,-4);
- ctx.stroke();
-
- // Reindeer
- for(let i=0;i<2;i++){
-  let x=-75-i*30;
-  ctx.fillStyle="#a65c31";
-  ctx.beginPath();ctx.ellipse(x,0,17,10,0,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle="#e8b17a";
-  ctx.beginPath();ctx.arc(x+12,-10,9,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle="#fff";
-  ctx.fillRect(x+14,-19,3,9);
-  ctx.fillRect(x+5,-20,3,9);
-  ctx.fillStyle="#c22";
-  ctx.beginPath();ctx.arc(x+20,-10,3,0,Math.PI*2);ctx.fill();
-  ctx.strokeStyle="#482b1e";ctx.lineWidth=2;
-  ctx.beginPath();
-  ctx.moveTo(x-7,7);ctx.lineTo(x-9,15);
-  ctx.moveTo(x+7,7);ctx.lineTo(x+6,15);
-  ctx.stroke();
- }
-
- // Sleigh runners
- ctx.strokeStyle="#ffd36a";ctx.lineWidth=4;
- ctx.beginPath();
- ctx.moveTo(-48,15);ctx.quadraticCurveTo(0,30,48,15);
- ctx.stroke();
-
- // Sleigh body
- ctx.fillStyle="#d51f3b";
- ctx.beginPath();
- ctx.moveTo(-45,0);ctx.lineTo(38,0);
- ctx.lineTo(30,18);ctx.lineTo(-35,18);
- ctx.closePath();ctx.fill();
-
- ctx.fillStyle="#ffd36a";
- ctx.fillRect(-39,-4,76,5);
-
- // Santa
- ctx.fillStyle="#f0b58c";
- ctx.beginPath();ctx.arc(-2,-22,13,0,Math.PI*2);ctx.fill();
-
- ctx.fillStyle="#d92038";
- ctx.fillRect(-16,-35,29,9);
- ctx.beginPath();ctx.arc(-2,-38,14,Math.PI,0);ctx.fill();
- ctx.fillStyle="white";
- ctx.beginPath();ctx.arc(-15,-36,5,0,Math.PI*2);ctx.fill();
- ctx.fillRect(-14,-26,25,5);
-
- // Beard
- ctx.fillStyle="white";
- ctx.beginPath();ctx.arc(4,-17,9,0,Math.PI);ctx.fill();
-
- // Shield
- if(shield>0){
-  ctx.strokeStyle="#53eaff";
-  ctx.lineWidth=4;
-  ctx.beginPath();ctx.ellipse(-4,-6,57,38,0,0,Math.PI*2);
-  ctx.stroke();
- }
- ctx.restore();
-}
-
-function drawGift(g){
- ctx.save();ctx.translate(g.x,g.y);
- ctx.fillStyle="#d82342";
- ctx.fillRect(-12,-12,24,24);
- ctx.fillStyle="#ffd64d";
- ctx.fillRect(-3,-12,6,24);
- ctx.fillRect(-12,-3,24,6);
- ctx.strokeStyle="#ffe17b";ctx.lineWidth=2;
- ctx.beginPath();ctx.ellipse(-4,-14,5,4,.4,0,Math.PI*2);
- ctx.ellipse(4,-14,5,4,-.4,0,Math.PI*2);ctx.stroke();
- ctx.restore();
-}
-
-function drawStar(s){
- ctx.save();ctx.translate(s.x,s.y);
- ctx.fillStyle="#ffdf4f";
- ctx.shadowColor="#ffdc40";ctx.shadowBlur=15;
- ctx.beginPath();
- for(let i=0;i<10;i++){
-  let a=i*Math.PI/5-Math.PI/2;
-  let r=i%2?7:15;
-  ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r);
- }
- ctx.closePath();ctx.fill();
- ctx.shadowBlur=0;ctx.restore();
-}
-
-function drawObstacle(o){
- if(o.type==="chimney"){
-  ctx.fillStyle="#8d303e";
-  ctx.fillRect(o.x,o.y,o.w,o.h);
-  ctx.fillStyle="#d75a61";
-  ctx.fillRect(o.x-5,o.y,o.w+10,9);
-  ctx.fillStyle="#ffd5d5";
-  for(let y=o.y+18;y<o.y+o.h;y+=23)
-   ctx.fillRect(o.x+7,y,o.w-14,4);
- }else{
-  ctx.fillStyle="#243e65";
-  ctx.fillRect(o.x,o.y,o.w,o.h);
-  ctx.fillStyle="#a6e9ff";
-  for(let y=o.y+12;y<o.y+o.h-5;y+=23)
-   for(let x=o.x+8;x<o.x+o.w-5;x+=19)
-    ctx.fillRect(x,y,8,9);
- }
-}
-
-function addObstacle(){
- let gap=125;
- let top=40+Math.random()*(H-gap-110);
- obstacles.push({x:W+30,y:0,w:45,h:top,type:"chimney"});
- obstacles.push({x:W+30,y:top+gap,w:45,h:H-top-gap-15,type:"building"});
-}
-
-function startGame(){
- score=0;speed=3;frame=0;
- player.y=H*.48;player.vy=0;
- obstacles=[];gifts=[];stars=[];
- shield=0;magnet=0;
- running=true;paused=false;
- document.getElementById("startScreen").style.display="none";
- document.getElementById("overScreen").style.display="none";
- document.getElementById("pauseScreen").style.display="none";
- document.getElementById("pauseBtn").style.display="block";
- loop();
+  running=true;
+  requestAnimationFrame(loop);
 }
 
 function endGame(){
- running=false;
- document.getElementById("finalScore").textContent=score;
- document.getElementById("overScreen").style.display="flex";
- if(score>best){
-  best=score;
-  localStorage.setItem("santaBest",best);
-  document.getElementById("best").textContent=best;
- }
-}
+  if(gameOver)return;
+  running=false;
+  gameOver=true;
 
-function pauseGame(){
- if(!running)return;
- paused=true;
- document.getElementById("pauseScreen").style.display="flex";
-}
-function resumeGame(){
- paused=false;
- document.getElementById("pauseScreen").style.display="none";
- loop();
-}
+  const finalDistance=Math.floor(distance);
+  document.getElementById("finalScore").textContent=finalDistance+" m";
 
-function hit(a,b){
- return a.x-35<b.x+b.w && a.x+35>b.x &&
-        a.y-20<b.y+b.h && a.y+20>b.y;
-}
-
-function loop(){
- if(!running||paused)return;
- frame++;
-
- drawBackground();
-
- // Player movement
- if(flyUp)player.vy-=.55;
- else if(flyDown)player.vy+=.55;
- else player.vy+=.15;
-
- player.vy=Math.max(-5,Math.min(5,player.vy));
- player.y+=player.vy;
-
- if(player.y<28)player.y=28;
- if(player.y>H-42)player.y=H-42;
-
- // Obstacles
- if(frame%105===0)addObstacle();
-
- obstacles.forEach(o=>o.x-=speed);
- obstacles=obstacles.filter(o=>o.x>-100);
-
- // Bonus gifts
- if(frame%145===0)
-  gifts.push({x:W+20,y:60+Math.random()*(H-130)});
-
- gifts.forEach(g=>g.x-=speed);
- gifts=gifts.filter(g=>g.x>-40);
-
- // Stars
- if(frame%220===0)
-  stars.push({x:W+20,y:50+Math.random()*(H-100)});
-
- stars.forEach(s=>s.x-=speed);
- stars=stars.filter(s=>s.x>-40);
-
- // Draw obstacles
- obstacles.forEach(o=>{
-  drawObstacle(o);
-  if(hit(player,o)){
-   if(shield>0){shield=0;o.x=-200}
-   else endGame();
+  if(finalDistance>best){
+    best=finalDistance;
+    localStorage.setItem("santaBest",best);
+    bestEl.textContent=best+" m";
   }
- });
 
- // Collect gifts
- gifts.forEach((g,i)=>{
-  drawGift(g);
-  if(Math.hypot(player.x-g.x,player.y-g.y)<35){
-   score+=10;
-   gifts.splice(i,1);
-  }
- });
-
- // Collect stars
- stars.forEach((s,i)=>{
-  drawStar(s);
-  if(Math.hypot(player.x-s.x,player.y-s.y)<32){
-   score+=25;
-   shield=240;
-   stars.splice(i,1);
-  }
- });
-
- if(shield>0)shield--;
- if(frame%450===0)speed+=.3;
-
- drawSleigh();
-
- document.getElementById("score").textContent=score;
-
- if(running)requestAnimationFrame(loop);
+  endScreen.classList.remove("hidden");
 }
 
-// Touch controls
-function bindControl(id,up){
- const el=document.getElementById(id);
- el.addEventListener("pointerdown",e=>{
-  e.preventDefault();
-  if(up)flyUp=true;else flyDown=true;
- });
- ["pointerup","pointercancel","pointerleave"].forEach(event=>{
-  el.addEventListener(event,()=>{
-   if(up)flyUp=false;else flyDown=false;
+function drawBackground(dt){
+  const sky=ctx.createLinearGradient(0,0,0,H);
+  sky.addColorStop(0,"#11102b");
+  sky.addColorStop(1,"#29204a");
+  ctx.fillStyle=sky;
+  ctx.fillRect(0,0,W,H);
+
+  // Moon
+  ctx.fillStyle="#fff1c7";
+  ctx.beginPath();
+  ctx.arc(W-65,65,23,0,Math.PI*2);
+  ctx.fill();
+
+  // Distant mountains
+  ctx.fillStyle="#19152e";
+  ctx.beginPath();
+  ctx.moveTo(0,H);
+  for(let x=0;x<=W;x+=70){
+    ctx.lineTo(x,H-100-Math.sin(x*0.015)*35);
+  }
+  ctx.lineTo(W,H);
+  ctx.fill();
+
+  // Snow
+  ctx.fillStyle="white";
+  snow.forEach(s=>{
+    if(running&&!paused){
+      s.y+=s.s*dt;
+      s.x-=s.s*0.15*dt;
+      if(s.y>H){s.y=0;s.x=Math.random()*W}
+      if(s.x<0)s.x=W;
+    }
+    ctx.globalAlpha=0.75;
+    ctx.beginPath();
+    ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+    ctx.fill();
   });
- });
+  ctx.globalAlpha=1;
+
+  // Snow-covered ground
+  ctx.fillStyle="#dce8f7";
+  ctx.fillRect(0,H-12,W,12);
 }
-bindControl("up",true);
-bindControl("down",false);
 
-// Keyboard
-window.addEventListener("keydown",e=>{
- if(e.code==="Space"||e.code==="ArrowUp")flyUp=true;
- if(e.code==="ArrowDown")flyDown=true;
+function drawReindeer(x,y){
+  // Legs
+  ctx.strokeStyle="#8b542d";
+  ctx.lineWidth=4;
+  ctx.lineCap="round";
+  ctx.beginPath();
+  ctx.moveTo(x+10,y+16);
+  ctx.lineTo(x+8,y+28);
+  ctx.moveTo(x+25,y+16);
+  ctx.lineTo(x+27,y+28);
+  ctx.stroke();
+
+  // Body
+  ctx.fillStyle="#a86a38";
+  ctx.beginPath();
+  ctx.ellipse(x+18,y+11,19,10,0,0,Math.PI*2);
+  ctx.fill();
+
+  // Neck and head
+  ctx.fillRect(x+29,y-1,8,15);
+  ctx.beginPath();
+  ctx.arc(x+37,y-3,8,0,Math.PI*2);
+  ctx.fill();
+
+  // Nose
+  ctx.fillStyle="#ef4444";
+  ctx.beginPath();
+  ctx.arc(x+44,y-2,3,0,Math.PI*2);
+  ctx.fill();
+
+  // Antlers
+  ctx.strokeStyle="#d6b38b";
+  ctx.lineWidth=2;
+  ctx.beginPath();
+  ctx.moveTo(x+35,y-10);
+  ctx.lineTo(x+31,y-20);
+  ctx.lineTo(x+26,y-22);
+  ctx.moveTo(x+31,y-20);
+  ctx.lineTo(x+33,y-25);
+  ctx.moveTo(x+39,y-10);
+  ctx.lineTo(x+43,y-19);
+  ctx.lineTo(x+48,y-21);
+  ctx.stroke();
+}
+
+function drawSanta(){
+  const x=player.x;
+  const y=player.y;
+
+  // Reindeer in front of sleigh
+  drawReindeer(x+80,y-7);
+  drawReindeer(x+125,y-7);
+
+  // Harness
+  ctx.strokeStyle="#e9c46a";
+  ctx.lineWidth=2;
+  ctx.beginPath();
+  ctx.moveTo(x+30,y+8);
+  ctx.lineTo(x+90,y+8);
+  ctx.moveTo(x+45,y+15);
+  ctx.lineTo(x+125,y+15);
+  ctx.stroke();
+
+  // Sleigh runners
+  ctx.strokeStyle="#f5c45e";
+  ctx.lineWidth=4;
+  ctx.beginPath();
+  ctx.moveTo(x-15,y+25);
+  ctx.quadraticCurveTo(x+20,y+38,x+70,y+24);
+  ctx.stroke();
+
+  // Sleigh body
+  ctx.fillStyle="#c62828";
+  ctx.beginPath();
+  ctx.moveTo(x-10,y+4);
+  ctx.lineTo(x+58,y+4);
+  ctx.lineTo(x+70,y+21);
+  ctx.lineTo(x+5,y+22);
+  ctx.closePath();
+  ctx.fill();
+
+  // Sleigh gold edge
+  ctx.strokeStyle="#facc15";
+  ctx.lineWidth=3;
+  ctx.stroke();
+
+  // Santa body
+  ctx.fillStyle="#dc2626";
+  ctx.beginPath();
+  ctx.arc(x+22,y-8,15,0,Math.PI*2);
+  ctx.fill();
+
+  // Santa face
+  ctx.fillStyle="#ffd7b5";
+  ctx.beginPath();
+  ctx.arc(x+28,y-16,9,0,Math.PI*2);
+  ctx.fill();
+
+  // Beard
+  ctx.fillStyle="white";
+  ctx.beginPath();
+  ctx.arc(x+32,y-9,7,0,Math.PI*2);
+  ctx.fill();
+
+  // Hat
+  ctx.fillStyle="#ef4444";
+  ctx.beginPath();
+  ctx.moveTo(x+17,y-20);
+  ctx.lineTo(x+31,y-34);
+  ctx.lineTo(x+35,y-18);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle="white";
+  ctx.beginPath();
+  ctx.arc(x+31,y-34,4,0,Math.PI*2);
+  ctx.fill();
+}
+
+function drawObstacle(o){
+  const w=48;
+
+  // Upper chimney
+  ctx.fillStyle="#8b3c32";
+  ctx.fillRect(o.x,0,w,o.top);
+
+  ctx.fillStyle="#c65b4c";
+  ctx.fillRect(o.x-5,o.top-15,w+10,15);
+
+  // Lower building/chimney
+  ctx.fillStyle="#8b3c32";
+  ctx.fillRect(o.x,o.bottom,w,H-o.bottom);
+
+  ctx.fillStyle="#c65b4c";
+  ctx.fillRect(o.x-5,o.bottom,w+10,15);
+
+  // Windows
+  ctx.fillStyle="#ffd166";
+  for(let wy=o.bottom+35;wy<H-25;wy+=55){
+    ctx.fillRect(o.x+12,wy,9,14);
+    ctx.fillRect(o.x+29,wy,9,14);
+  }
+}
+
+function createObstacle(){
+  const gap=Math.min(210,H*0.52);
+  const margin=35;
+  const available=Math.max(20,H-gap-margin*2);
+  const top=margin+Math.random()*available;
+
+  obstacles.push({
+    x:W+30,
+    top:top,
+    bottom:top+gap,
+    passed:false
+  });
+}
+
+function update(dt){
+  if(flyUp)player.vy-=620*dt;
+  if(flyDown)player.vy+=620*dt;
+
+  if(!flyUp&&!flyDown){
+    player.vy+=100*dt;
+  }
+
+  player.vy=Math.max(-260,Math.min(260,player.vy));
+  player.y+=player.vy*dt;
+
+  player.y=Math.max(25,Math.min(H-35,player.y));
+
+  // Distance in meters
+  distance+=(speed*dt)*0.012;
+
+  // Increase speed every 50 meters
+  while(distance>=nextSpeedDistance){
+    speed=Math.min(speed+22,430);
+    nextSpeedDistance+=50;
+  }
+
+  scoreEl.textContent=Math.floor(distance)+" m";
+
+  // Obstacles
+  obstacleTimer+=dt;
+  if(obstacleTimer>=2.3){
+    createObstacle();
+    obstacleTimer=0;
+  }
+
+  obstacles.forEach(o=>{
+    o.x-=speed*dt;
+
+    const playerLeft=player.x-10;
+    const playerRight=player.x+65;
+    const playerTop=player.y-20;
+    const playerBottom=player.y+22;
+
+    if(
+      playerRight>o.x &&
+      playerLeft<o.x+48 &&
+      (playerTop<o.top || playerBottom>o.bottom)
+    ){
+      endGame();
+    }
+  });
+
+  obstacles=obstacles.filter(o=>o.x>-70);
+}
+
+function draw(dt){
+  drawBackground(dt);
+
+  obstacles.forEach(drawObstacle);
+  drawSanta();
+
+  // Current speed indicator
+  ctx.fillStyle="white";
+  ctx.font="bold 14px Arial";
+  ctx.fillText("SPEED: "+Math.round(speed),15,25);
+}
+
+function loop(time){
+  if(!running||paused)return;
+
+  if(!lastTime)lastTime=time;
+  let dt=(time-lastTime)/1000;
+  lastTime=time;
+  dt=Math.min(dt,0.035);
+
+  update(dt);
+  draw(dt);
+
+  if(running)requestAnimationFrame(loop);
+}
+
+function startGame(){
+  resetGame();
+}
+
+document.getElementById("startBtn").onclick=startGame;
+document.getElementById("restartBtn").onclick=startGame;
+
+document.getElementById("pause").onclick=()=>{
+  if(!running||gameOver)return;
+
+  paused=!paused;
+
+  if(paused){
+    document.getElementById("pause").textContent="▶";
+  }else{
+    document.getElementById("pause").textContent="Ⅱ";
+    lastTime=0;
+    requestAnimationFrame(loop);
+  }
+};
+
+function setControl(button,direction){
+  button.addEventListener("pointerdown",e=>{
+    e.preventDefault();
+    if(direction==="up")flyUp=true;
+    if(direction==="down")flyDown=true;
+  });
+
+  button.addEventListener("pointerup",()=>{
+    if(direction==="up")flyUp=false;
+    if(direction==="down")flyDown=false;
+  });
+
+  button.addEventListener("pointerleave",()=>{
+    if(direction==="up")flyUp=false;
+    if(direction==="down")flyDown=false;
+  });
+
+  button.addEventListener("pointercancel",()=>{
+    if(direction==="up")flyUp=false;
+    if(direction==="down")flyDown=false;
+  });
+}
+
+setControl(document.getElementById("up"),"up");
+setControl(document.getElementById("down"),"down");
+
+// Keyboard controls
+document.addEventListener("keydown",e=>{
+  if(e.key==="ArrowUp"||e.key==="w")flyUp=true;
+  if(e.key==="ArrowDown"||e.key==="s")flyDown=true;
 });
-window.addEventListener("keyup",e=>{
- if(e.code==="Space"||e.code==="ArrowUp")flyUp=false;
- if(e.code==="ArrowDown")flyDown=false;
+
+document.addEventListener("keyup",e=>{
+  if(e.key==="ArrowUp"||e.key==="w")flyUp=false;
+  if(e.key==="ArrowDown"||e.key==="s")flyDown=false;
 });
 
-document.getElementById("pauseBtn").style.display="none";
-
-drawBackground();
-drawSleigh();
+// Initial screen
+draw(0);
 </script>
 </body>
 </html>
